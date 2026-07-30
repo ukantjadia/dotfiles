@@ -1,0 +1,9 @@
+#!/bin/sh
+# Clipboard history picker — cliphist + fuzzel.
+# Bound to Super+C in hyprland.conf. History is recorded by
+# `wl-paste -w cliphist store` (exec-once in hyprland.conf).
+
+cliphist list \
+    | fuzzel --dmenu --prompt '  ' --lines 8 --width 60 \
+    | cliphist decode \
+    | wl-copy

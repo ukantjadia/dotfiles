@@ -1,0 +1,51 @@
+/* Firefox chrome theming — colors follow the wallpaper via wallust.
+ * Requires: toolkit.legacyUserProfileCustomizations.stylesheets = true (set in user.js).
+ * Colors are (re)generated into colors-wallust.css by the `wall` command. */
+
+@import "colors-wallust.css";
+
+:root {
+  --lwt-accent-color:            var(--wl-bg) !important;
+  --lwt-accent-color-inactive:   var(--wl-bg) !important;
+  --toolbar-bgcolor:             var(--wl-bg-alt) !important;
+  --toolbar-color:               var(--wl-fg) !important;
+  --lwt-text-color:              var(--wl-fg) !important;
+  --toolbarbutton-icon-fill:     var(--wl-fg) !important;
+  --lwt-toolbarbutton-hover-background: color-mix(in srgb, var(--wl-fg) 12%, transparent) !important;
+  --tab-selected-bgcolor:        var(--wl-bg-alt) !important;
+  --tab-selected-textcolor:      var(--wl-fg) !important;
+  --toolbar-field-background-color: var(--wl-bg) !important;
+  --toolbar-field-color:         var(--wl-fg) !important;
+  --toolbar-field-focus-background-color: var(--wl-bg) !important;
+  --toolbar-field-border-color:  color-mix(in srgb, var(--wl-accent) 45%, transparent) !important;
+}
+
+/* Titlebar / tab strip */
+#navigator-toolbox {
+  background: var(--wl-bg) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--wl-accent) 35%, transparent) !important;
+}
+
+/* Toolbars */
+#nav-bar,
+#PersonalToolbar {
+  background: var(--wl-bg-alt) !important;
+  color: var(--wl-fg) !important;
+}
+
+/* Address bar */
+#urlbar,
+#searchbar {
+  background: var(--wl-bg) !important;
+  color: var(--wl-fg) !important;
+}
+#urlbar[focused="true"] {
+  outline: 1px solid var(--wl-accent) !important;
+}
+
+/* Tabs */
+.tabbrowser-tab .tab-content { color: var(--wl-fg) !important; }
+.tabbrowser-tab[selected] {
+  background: var(--wl-bg-alt) !important;
+  box-shadow: inset 0 -2px 0 0 var(--wl-accent) !important;   /* accent underline, square */
+}

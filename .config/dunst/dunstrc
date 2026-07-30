@@ -1,0 +1,63 @@
+# Layout & behaviour. Colors live in dunstrc.d/wallust.conf (wallust-generated).
+
+[global]
+    ### geometry ###
+    monitor = 0
+    follow = mouse
+
+    width = 400
+    height = (0, 160)
+    origin = top-right
+    offset = (16, 16)
+    gap_size = 8
+
+    ### shape ###
+    corner_radius = 0
+    frame_width = 2
+    separator_height = 2
+    separator_color = frame
+    padding = 12
+    horizontal_padding = 16
+    text_icon_padding = 14
+
+    # Wayland: use RGBA alpha in the background color (see drop-in), not this.
+    transparency = 0
+
+    ### text ###
+    font = JetBrainsMono Nerd Font 10
+    line_height = 4
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    word_wrap = yes
+    ellipsize = middle
+    show_age_threshold = 60
+
+    ### icons ###
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 64
+    enable_recursive_icon_lookup = true
+
+    ### behaviour ###
+    sort = yes
+    idle_threshold = 120
+    stack_duplicates = true
+    hide_duplicate_count = false
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = context
+
+[urgency_low]
+    timeout = 4
+
+[urgency_normal]
+    timeout = 6
+
+[urgency_critical]
+    timeout = 0
+
+### play ~/morrowind_level_up.mp3 on every notification (Spotify skipped in script) ###
+[play_sound]
+    script = ~/.config/dunst/notify-sound.sh

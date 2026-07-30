@@ -1,0 +1,24 @@
+#!/bin/sh
+# Diagnose the sixel preview chain. Run this INSIDE a raw foot tab (NOT tmux).
+[ -n "$TMUX" ] && echo "!! You are inside tmux — sixel is blocked here. Open a plain foot tab."
+img=$(find "$HOME/pix/wall" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.jpeg' \) | head -1)
+echo "test image: $img"; echo
+
+echo "== 1) chafa -> sixel (preferred; should show the image) =="
+if command -v chafa >/dev/null 2>&1; then
+    chafa -f sixels -s 40x20 --animate off "$img"
+else
+    echo "   chafa NOT installed  ->  sudo pacman -S chafa"
+fi
+echo
+
+echo "== 2) img2sixel -> terminal (fallback; may be blank if it's broken) =="
+img2sixel -w 300 "$img" 2>/dev/null || echo "   (img2sixel failed)"
+echo
+
+echo "== 3) the lf previewer script (what lf receives) =="
+b=$(~/.config/lf/preview.sh "$img" 40 20 0 0 2>/dev/null | wc -c)
+echo "   previewer output bytes: $b   (thousands = good, 0 = nothing produced)"
+echo
+echo "Whichever step shows the image is the renderer lf will use."

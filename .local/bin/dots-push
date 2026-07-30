@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# dots-push — stage tracked dotfile edits, commit, push.
+#
+#   dots-push                    commit with an auto message
+#   dots-push "tweak waybar"     commit with your message
+#
+# Only picks up changes to files ALREADY tracked (`git add -u`). New files are
+# deliberately left out — add those once by hand:
+#   dots add .config/newthing/config.toml
+
+set -euo pipefail
+
+dots() { /usr/bin/git --git-dir="$HOME/.dotfiles/" --work-tree="$HOME" "$@"; }
+
+[ -d "$HOME/.dotfiles" ] || { echo "dots-push: ~/.dotfiles not found" >&2; exit 1; }
+
+dots add -u
+
+if dots diff --cached --quiet; then
+    echo "dots-push: nothing to commit — tracked files are unchanged."
+    echo "           new files need:  dots add <path>"
+    exit 0
+fi
+
+echo "staged:"
+dots diff --cached --name-status | sed 's/^/  /'
+echo
+
+dots commit -m "${1:-update dotfiles}"
+dots push

@@ -1,0 +1,114 @@
+# ~/.config/lf/lfrc — icons, sixel previews, wallust-themed colors.
+# (icons + colors files in this dir are auto-loaded.)
+
+# ═══════════════════════ behaviour ═══════════════════════
+set shellopts '-eu'
+set ifs "\n"
+set icons true
+set drawbox true
+set ratios 1:2:3
+set scrolloff 5
+set hidden false
+set ignorecase true
+set smartcase true
+set incsearch true
+set incfilter true
+set wrapscroll true
+set period 1
+set mouse true
+set info size
+set infotimefmtnew "Jan 02 15:04"
+set infotimefmtold "Jan 02  2006"
+set truncatechar "…"
+set promptfmt "\033[38;5;4;1m %d\033[0m\033[1m%f\033[0m"
+set cursorpreviewfmt "\033[7m"
+
+# ═══════════════════════ previews ═══════════════════════
+set previewer ~/.config/lf/preview.sh
+
+# ═══════════════════════ commands ═══════════════════════
+cmd open ${{
+    case $(file --mime-type -Lb -- "$f") in
+        text/*|application/json|application/javascript|application/x-*sh|*/xml|inode/x-empty)
+            "${EDITOR:-vi}" -- "$f" ;;
+        *) setsid -f xdg-open -- "$f" >/dev/null 2>&1 ;;
+    esac
+}}
+
+cmd mkdir ${{
+    printf "Directory name: "; read ans
+    [ -n "$ans" ] && mkdir -p -- "$ans"
+}}
+
+cmd mkfile ${{
+    printf "File name: "; read ans
+    [ -n "$ans" ] && : > "$ans"
+}}
+
+cmd trash ${{
+    set -f; IFS='
+'
+    for file in $fx; do gio trash -- "$file"; done
+}}
+
+cmd delete ${{
+    set -f; IFS='
+'
+    printf "PERMANENTLY delete:\n%s\n[y/N] " "$fx"; read ans
+    [ "$ans" = "y" ] && rm -rf -- $fx
+}}
+
+cmd extract ${{
+    case "$f" in
+        *.tar.gz|*.tgz)   tar xzf "$f" ;;
+        *.tar.bz2|*.tbz2) tar xjf "$f" ;;
+        *.tar.xz|*.txz)   tar xJf "$f" ;;
+        *.tar)            tar xf  "$f" ;;
+        *.zip)            unzip -o "$f" ;;
+        *.7z)             7z x "$f" ;;
+        *.rar)            unrar x "$f" ;;
+        *) echo "unsupported archive: $f" ;;
+    esac
+}}
+
+cmd tar ${{ tar czf "${f##*/}.tar.gz" "${f##*/}"; }}
+
+# jump to any file below cwd with fzf
+cmd fzf_jump ${{
+    sel=$(find . -mindepth 1 2>/dev/null | sed 's|^\./||' \
+        | fzf --reverse --prompt 'jump > ' --preview 'file {}') || exit 0
+    [ -z "$sel" ] && exit 0
+    sel=$(realpath -- "$sel")
+    if [ -d "$sel" ]; then lf -remote "send $id cd \"$sel\""
+    else lf -remote "send $id select \"$sel\""; fi
+}}
+
+# set the highlighted image as wallpaper (uses ~/.local/bin/wall)
+cmd set-wallpaper &wall "$f"
+
+# ═══════════════════════ keybindings ═══════════════════════
+map <enter> open
+map o open
+map .  set hidden!
+map <c-h> set hidden!
+map <c-r> reload
+map <c-f> fzf_jump
+
+map y copy
+map d cut
+map p paste
+map <c-c> clear
+
+map D  trash
+map <a-d> delete
+map x  extract
+map <c-t> tar
+map md mkdir
+map mf mkfile
+map S  $$SHELL
+map w  set-wallpaper
+
+# quick jumps
+map gc cd ~/.config
+map gp cd ~/pix
+map gd cd ~/Downloads

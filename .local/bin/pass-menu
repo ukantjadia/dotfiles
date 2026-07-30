@@ -1,0 +1,26 @@
+#!/bin/sh
+# Password picker — pass + fuzzel. Copies the password to the clipboard
+# and reports via dunst. Bound to Ctrl+X in hyprland.conf.
+
+store="${PASSWORD_STORE_DIR:-$HOME/.password-store}"
+clip_time="${PASSWORD_STORE_CLIP_TIME:-45}"
+
+notify() {
+    # -r reuses one notification slot so repeated picks don't stack.
+    dunstify -a pass -r 9001 -u "$1" -t "$2" "$3" "$4"
+}
+
+entry=$(find "$store" -name '*.gpg' -type f \
+    | sed -e "s|^$store/||" -e 's|\.gpg$||' \
+    | sort \
+    | fuzzel --dmenu --prompt '  ' --lines 8 --width 60)
+
+[ -z "$entry" ] && exit 0
+
+if pass show -c "$entry" >/dev/null 2>&1; then
+    notify low "$((clip_time * 1000))" \
+        "  $entry" "Password copied — clears in ${clip_time}s"
+else
+    notify critical 5000 \
+        "  pass" "Could not decrypt $entry"
+fi

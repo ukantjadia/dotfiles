@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# wall — wallpaper selector (lf + sixel) and setter.
+#
+# Usage:
+#   wall                 open the lf wallpaper selector on ~/pix/wall
+#   wall <image>         set a specific image
+#   wall <directory>     open the selector on <directory>
+#   wall -r | --random   set a random wallpaper from ~/pix/wall
+#   wall -h | --help     show this help
+#
+# In lf:  j/k = scroll · Enter or w = set wallpaper (live) · l/h = nav · q = quit
+#
+# Reads wallust config from ~/.config/wallust/wallust.toml.
+
+set -euo pipefail
+
+WALLDIR="${WALL_DIR:-$HOME/pix/wall}"
+STATE="$HOME/.cache/wall/last"
+CELLCACHE="$HOME/.cache/wall/cellsize"
+
+die() { echo "wall: $*" >&2; exit 1; }
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
+
+pick_random() {
+    find "$1" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
+           -o -iname '*.webp' -o -iname '*.bmp' -o -iname '*.gif' \) | shuf -n1
+}
+
+# --- apply a wallpaper (hyprpaper + wallust + reloads) --------------------
+apply_wallpaper() {
+    local IMG; IMG="$(realpath "$1")"
+    echo "wall: $IMG"
+
+    if command -v hyprctl >/dev/null 2>&1; then
+        hyprctl hyprpaper preload "$IMG"    >/dev/null 2>&1 || true
+        hyprctl hyprpaper wallpaper ",$IMG" >/dev/null 2>&1 || true
+        hyprctl hyprpaper unload unused     >/dev/null 2>&1 || true
+    fi
+
+    wallust run "$IMG" -q
+
+    pkill -USR1 foot   2>/dev/null || true   # foot: reload config
+    pkill -USR2 waybar 2>/dev/null || true   # waybar: reload style
+    dunstctl reload    2>/dev/null || true   # dunst: reload drop-in colors
+    if command -v hyprctl >/dev/null 2>&1; then
+        hyprctl reload >/dev/null 2>&1 || true
+    fi
+
+    mkdir -p "$(dirname "$STATE")"
+    printf '%s\n' "$IMG" > "$STATE"
+}
+
+# --- measure foot cell size in px, cache it for the lf previewer ----------
+measure_cells() {
+    local CW=10 CH=20                              # sane foot fallback
+    if [ -e /dev/tty ]; then
+        local old A B
+        old=$(stty -g </dev/tty 2>/dev/null) || old=""
+        if [ -n "$old" ] && stty raw -echo </dev/tty 2>/dev/null; then
+            printf '\e[14t' >/dev/tty
+            IFS=';' read -rt 0.3 -d 't' -a A </dev/tty || true   # ESC[4;hpx;wpx
+            printf '\e[18t' >/dev/tty
+            IFS=';' read -rt 0.3 -d 't' -a B </dev/tty || true   # ESC[8;rows;cols
+            stty "$old" </dev/tty 2>/dev/null || true
+            local wpx=${A[2]:-} hpx=${A[1]:-} rows=${B[1]:-} cols=${B[2]:-}
+            wpx=${wpx//[!0-9]/}; hpx=${hpx//[!0-9]/}
+            rows=${rows//[!0-9]/}; cols=${cols//[!0-9]/}
+            [ -n "$wpx" ] && [ -n "$cols" ] && [ "$cols" -gt 0 ] && CW=$(( wpx / cols ))
+            [ -n "$hpx" ] && [ -n "$rows" ] && [ "$rows" -gt 0 ] && CH=$(( hpx / rows ))
+        fi
+    fi
+    mkdir -p "$(dirname "$CELLCACHE")"
+    printf '%s %s\n' "$CW" "$CH" > "$CELLCACHE"
+}
+
+# --- open the lf selector ------------------------------------------------
+open_selector() {
+    local dir=$1
+    command -v lf >/dev/null || die "lf not installed — run:  sudo pacman -S lf"
+    [ -d "$dir" ] || die "not a directory: $dir"
+    measure_cells
+    # In the selector, Enter sets the wallpaper (general lf keeps Enter=open).
+    exec lf -command 'map <enter> set-wallpaper' "$dir"
+}
+
+# --- dispatch ------------------------------------------------------------
+case "${1:-}" in
+    -h|--help)   usage ;;
+    -r|--random) apply_wallpaper "$(pick_random "$WALLDIR")" ;;
+    "")          open_selector "$WALLDIR" ;;
+    *)
+        if [ -d "$1" ]; then open_selector "$1"
+        elif [ -f "$1" ]; then apply_wallpaper "$1"
+        else die "not a file or directory: '$1'"; fi
+        ;;
+esac

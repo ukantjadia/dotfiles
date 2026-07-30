@@ -1,0 +1,96 @@
+@import "colors-wallust.css";
+
+/* ------------------------------------------------------------------ *
+ *  Bracketed segments — wallust themed, JetBrains Mono               *
+ * ------------------------------------------------------------------ */
+
+* {
+    border: none;
+    border-radius: 0;                 /* everything square */
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", "Symbols Nerd Font";
+    font-size: 12px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: alpha(@bar, 0.92);
+    color: @foreground;
+    border-bottom: 1px solid alpha(@accent, 0.35);
+}
+
+/* ---- Workspaces: square tabs with an accent underline ------------- */
+
+#workspaces {
+    margin: 0;
+    padding: 0;
+}
+
+#workspaces button {
+    color: alpha(@foreground, 0.40);
+    background: transparent;
+    padding: 0 8px;
+    margin: 0;
+    border-bottom: 2px solid transparent;
+}
+
+#workspaces button.active {
+    color: @foreground;
+    background: alpha(@accent, 0.18);
+    border-bottom: 2px solid @accent;
+}
+
+#workspaces button:hover {
+    color: @foreground;
+    background: alpha(@foreground, 0.08);
+}
+
+/* ---- Right-side modules: bracketed segments, per-module color ----- */
+
+#cpu,
+#memory,
+#pulseaudio,
+#network,
+#battery,
+#clock {
+    background: transparent;
+    padding: 0;
+    margin: 0 5px;                    /* gap between [ ] segments */
+    font-weight: 600;
+}
+
+/* leading / trailing breathing room on the row */
+#cpu       { margin-left: 8px; }
+#clock.time { margin-right: 10px; }
+
+/* per-segment theme colors (icon + text + brackets share the hue) */
+#cpu        { color: @color5; }
+#memory     { color: @color6; }
+#pulseaudio { color: @accent; }
+#network    { color: @color3; }
+#battery    { color: @color5; }
+#clock.date { color: @color6; }
+#clock.time { color: @accent; }
+
+/* ---- Battery states ---------------------------------------------- */
+
+#battery.warning  { color: @color3; }
+#battery.critical { color: @color1; }
+#battery.charging { color: @accent; }
+
+/* ---- Network ----------------------------------------------------- */
+
+#network.disconnected {
+    color: alpha(@foreground, 0.35);
+}
+
+/* ---- Tooltip ----------------------------------------------------- */
+
+tooltip {
+    background: alpha(@bar, 0.97);
+    border: 1px solid alpha(@accent, 0.35);
+}
+
+tooltip label {
+    color: @foreground;
+    padding: 2px;
+}

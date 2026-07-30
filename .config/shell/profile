@@ -1,0 +1,28 @@
+export EDITOR="nvim"
+export TERMINAL="foot"
+export BROWSER="firefox"
+
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+
+export XAUTHORITY=/tmp/Xauthority
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+export INPUTRC="$XDG_CONFIG_HOME/shell/inputrc"
+export PASSWORD_STORE_DIR="$XDG_DATA_HOME/password-store"
+export CARGO_HOME="$XDG_DATA_HOME/cargo"
+export PATH=$PATH:$HOME/.local/bin
+
+export GNUPGHOME="$HOME/.gnupg"
+export PATH="$HOME/.local/bin:$PATH"
+export GPG_TTY=$(tty)
+
+
+# Starting Wayland
+if [ -z "${DISPLAY}" ] && [ "${XDG_VTNR}" -eq 1 ]; then
+  exec start-hyprland
+fi
+
+export NVM_DIR="$HOME/.config/nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

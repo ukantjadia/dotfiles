@@ -1,0 +1,87 @@
+# Packages from the official Arch repos that this rice needs.
+# Installed by bootstrap.sh:  sudo pacman -S --needed - < setup/pkglist.txt
+#
+# This is the curated set — what the configs in this repo actually reference.
+# pkglist-full.txt has the raw `pacman -Qqe` dump from my machine for reference
+# (editors, gaming, work tools) and is NOT installed automatically.
+
+# ── compositor & desktop ────────────────────────────────────────────────
+hyprland
+hyprpaper
+hyprshot
+xdg-desktop-portal-hyprland
+xdg-user-dirs
+waybar
+foot
+fuzzel
+dunst
+libnotify
+cliphist
+wl-clipboard
+
+# ── theming ─────────────────────────────────────────────────────────────
+# wallust itself is AUR — see pkglist-aur.txt
+chafa
+libsixel
+
+# ── shell & cli ─────────────────────────────────────────────────────────
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+tmux
+neovim
+lf
+fzf
+tree
+git
+man-db
+openssh
+axel
+unzip
+zip
+unrar
+unace
+glib2
+
+# ── audio ───────────────────────────────────────────────────────────────
+pipewire
+pipewire-alsa
+pipewire-jack
+pipewire-pulse
+wireplumber
+gst-plugin-pipewire
+libpulse
+pamixer
+pavucontrol
+pulsemixer
+
+# ── secrets ─────────────────────────────────────────────────────────────
+pass
+gnupg
+pinentry
+
+# ── hardware ────────────────────────────────────────────────────────────
+brightnessctl
+upower
+networkmanager
+bluez
+bluez-utils
+
+# ── apps ────────────────────────────────────────────────────────────────
+firefox
+mpv
+cava
+spotify-player
+
+# ── fonts ───────────────────────────────────────────────────────────────
+ttf-jetbrains-mono
+ttf-jetbrains-mono-nerd
+ttf-fira-code
+ttf-nerd-fonts-symbols
+ttf-nerd-fonts-symbols-mono
+ttf-liberation
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+noto-fonts-extra
+woff2-font-awesome

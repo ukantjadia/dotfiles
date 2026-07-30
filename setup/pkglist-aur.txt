@@ -1,0 +1,8 @@
+# AUR packages this rice needs. Installed by bootstrap.sh via paru.
+#
+# The rest of what I have from the AUR (slack-desktop-wayland, antigravity,
+# google-cloud-cli, ngrok, ani-cli) is work/personal, not part of the rice —
+# see pkglist-full.txt and install those by hand if you want them.
+
+wallust-git
+bluetuith

@@ -1,0 +1,15 @@
+# wallust v4 config — palette generation + templates for foot, waybar, fuzzel.
+# Driven by the `wall` command (~/.local/bin/wall).
+
+backend = "resized"      # fast, good precision
+palette = "kmeans"       # cluster the image's ACTUAL dominant colors (true wallpaper match)
+check_contrast = true    # force readable fg/bg contrast
+
+[templates]
+foot     = { template = "foot.ini",     target = "~/.config/foot/colors-wallust.ini" }
+waybar   = { template = "waybar.css",   target = "~/.config/waybar/colors-wallust.css" }
+fuzzel   = { template = "fuzzel.ini",   target = "~/.config/fuzzel/fuzzel.ini" }
+hyprland = { template = "hyprland.conf", target = "~/.config/hypr/colors-wallust.conf" }
+firefox  = { template = "firefox.css",  target = "~/.mozilla/firefox/wallust/chrome/colors-wallust.css" }
+tmux     = { template = "tmux.conf",    target = "~/.config/tmux/colors-wallust.conf" }
+dunst    = { template = "dunst.conf",    target = "~/.config/dunst/dunstrc.d/wallust.conf" }
