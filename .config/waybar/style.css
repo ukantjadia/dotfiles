@@ -10,8 +10,8 @@
 
 window#waybar {
     background: alpha(@bar, 0.92);
-    color: @foreground;
-    border-bottom: 1px solid alpha(@accent, 0.35);
+    color: @text;
+    border-bottom: 1px solid alpha(@text, 0.25);
 }
 
 #workspaces {
@@ -20,7 +20,7 @@ window#waybar {
 }
 
 #workspaces button {
-    color: alpha(@foreground, 0.40);
+    color: alpha(@text, 0.40);
     background: transparent;
     padding: 0 8px;
     margin: 0;
@@ -28,14 +28,14 @@ window#waybar {
 }
 
 #workspaces button.active {
-    color: @foreground;
-    background: alpha(@accent, 0.18);
-    border-bottom: 2px solid @accent;
+    color: @text;
+    background: alpha(@text, 0.12);
+    border-bottom: 2px solid @text;
 }
 
 #workspaces button:hover {
-    color: @foreground;
-    background: alpha(@foreground, 0.08);
+    color: @text;
+    background: alpha(@text, 0.08);
 }
 
 #cpu,
@@ -52,29 +52,32 @@ window#waybar {
     font-weight: 600;
 }
 
-#cpu             { margin-left: 8px; color: @color5; }
-#memory          { color: @color6; }
-#temperature     { color: @color5; }
-#pulseaudio      { color: @accent; }
-#pulseaudio.mic  { color: @color6; }
-#network         { color: @color3; }
-#bluetooth       { color: @color4; }
-#clock.date      { color: @color6; }
-#clock.time      { color: @accent; }
-#custom-power    { margin-right: 10px; color: @accent; }
+/* one colour: everything uses @text; active workspace = underline + tint */
+#cpu,
+#memory,
+#temperature,
+#pulseaudio,
+#pulseaudio.mic,
+#network,
+#bluetooth,
+#clock.date      { color: @text; }
+
+#cpu             { margin-left: 8px; }
+#clock.time      { color: @text; }
+#custom-power    { margin-right: 10px; color: @text; }
 
 #network.disconnected,
 #bluetooth.off,
 #bluetooth.disabled {
-    color: alpha(@foreground, 0.35);
+    color: alpha(@text, 0.35);
 }
 
 tooltip {
     background: alpha(@bar, 0.97);
-    border: 1px solid alpha(@accent, 0.35);
+    border: 1px solid alpha(@text, 0.25);
 }
 
 tooltip label {
-    color: @foreground;
+    color: @text;
     padding: 2px;
 }

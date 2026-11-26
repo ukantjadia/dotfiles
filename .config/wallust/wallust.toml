@@ -2,7 +2,8 @@
 # Driven by the `wall` command (~/.local/bin/wall).
 
 backend = "resized"      # fast, good precision
-palette = "kmeans"       # cluster the image's ACTUAL dominant colors (true wallpaper match)
+palette = "salience"     # most visually prominent colors (kmeans averaged them into greys)
+saturation = 35          # push palette saturation up — fixes the washed-out look
 check_contrast = true    # force readable fg/bg contrast
 
 [templates]
