@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+
+pick() {
+    fuzzel --dmenu --prompt="$1"
+}
+
+case "${1:-}" in
+    audio)
+        default_sink=$(pactl get-default-sink) || exit 1
+        sinks=$(pactl list short sinks) || exit 1
+
+        choices=()
+        while read -r _ sink _; do
+            [[ -n $sink ]] || continue
+            if [[ $sink == "$default_sink" ]]; then
+                choices+=("● $sink")
+            else
+                choices+=("○ $sink")
+            fi
+        done <<< "$sinks"
+
+        ((${#choices[@]})) || exit 0
+        choice=$(printf '%s\n' "${choices[@]}" | pick 'Audio output: ') || exit 0
+        for entry in "${choices[@]}"; do
+            if [[ $choice == "$entry" ]]; then
+                pactl set-default-sink "${entry#* }"
+                exit $?
+            fi
+        done
+        ;;
+
+    wifi)
+        networks=$(nmcli --terse --escape no --fields SSID \
+            device wifi list ifname wlp4s0 --rescan auto) || exit 1
+        ssid=$(printf '%s\n' "$networks" |
+            awk 'length && !seen[$0]++' | pick 'Wi-Fi: ') || exit 0
+        [[ -n $ssid ]] || exit 0
+        printf '%s\n' "$networks" | grep -Fxq -- "$ssid" || exit 0
+
+        if ! nmcli --wait 15 device wifi connect "$ssid" ifname wlp4s0; then
+            exec foot --title='Join Wi-Fi' nmcli --ask device wifi connect "$ssid" ifname wlp4s0
+        fi
+        ;;
+
+    bluetooth)
+        devices=$(bluetoothctl devices Paired) || exit 1
+        choices=("Pair new device" "Turn Bluetooth on" "Turn Bluetooth off")
+
+        while read -r kind address name; do
+            [[ $kind == Device && -n $address ]] || continue
+            if bluetoothctl info "$address" | grep -q 'Connected: yes'; then
+                choices+=("Disconnect $address $name")
+            else
+                choices+=("Connect $address $name")
+            fi
+        done <<< "$devices"
+
+        choice=$(printf '%s\n' "${choices[@]}" | pick 'Bluetooth: ') || exit 0
+        for entry in "${choices[@]}"; do
+            [[ $choice == "$entry" ]] || continue
+            case "$entry" in
+                'Pair new device') exec blueman-manager ;;
+                'Turn Bluetooth on') exec bluetoothctl power on ;;
+                'Turn Bluetooth off') exec bluetoothctl power off ;;
+                'Connect '*)
+                    read -r _ address _ <<< "$entry"
+                    exec bluetoothctl connect "$address"
+                    ;;
+                'Disconnect '*)
+                    read -r _ address _ <<< "$entry"
+                    exec bluetoothctl disconnect "$address"
+                    ;;
+            esac
+        done
+        ;;
+
+    power)
+        choice=$(printf '%s\n' Lock Reboot 'Shut down' | pick 'Power: ') || exit 0
+        case "$choice" in
+            Lock) exec hyprlock ;;
+            Reboot|'Shut down')
+                answer=$(printf '%s\n' Cancel "Confirm: $choice" |
+                    pick 'Confirm power action: ') || exit 0
+                [[ $answer == "Confirm: $choice" ]] || exit 0
+                if [[ $choice == Reboot ]]; then
+                    exec systemctl reboot
+                fi
+                exec systemctl poweroff
+                ;;
+        esac
+        ;;
+
+    *)
+        printf 'Usage: %s {audio|wifi|bluetooth|power}\n' "$0" >&2
+        exit 2
+        ;;
+esac

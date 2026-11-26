@@ -157,3 +157,24 @@ fi
 
 # Local bin PATH shim (cargo/uv installer)
 [[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
+
+# superfile: cd into the last directory on quit
+spf() {
+  local SPF_LAST_DIR spf_status
+  SPF_LAST_DIR="$(command spf pl --ld 2>/dev/null)"
+
+  if [[ "$SPF_LAST_DIR" != /* || "$SPF_LAST_DIR" == *$'\n'* ]]; then
+    SPF_LAST_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/superfile/lastdir"
+  fi
+  export SPF_LAST_DIR
+
+  command spf "$@"
+  spf_status=$?
+
+  if [[ -s "$SPF_LAST_DIR" ]]; then
+    source "$SPF_LAST_DIR"
+    rm -f -- "$SPF_LAST_DIR"
+  fi
+
+  return "$spf_status"
+}

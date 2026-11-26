@@ -120,3 +120,42 @@ roms/
 Roms/
 dl/
 gdrive/
+
+# ── added: secrets, app state, binaries, personal data ──────────────────
+.codex/
+.config/gh/
+.config/copyparty/
+.config/BraveSoftware/
+.config/herdr/
+.config/herdr-app/
+.config/app.crynta.terax/
+.config/go/
+.config/session/
+.config/dolphinrc
+.gitconfig
+.bash_history
+.bashrc
+.zshrc
+.viminfo
+.wget-hsts
+.local/bin/codex
+.local/bin/hc
+.local/bin/herdr*
+.local/bin/zoxide
+.local/downlaod/
+.mozilla/firefox/Crash Reports/
+.mozilla/firefox/Profile Groups/
+.mozilla/firefox/installs.ini
+.mozilla/firefox/profiles.ini
+Downloads/
+bugswriter-dotfiles/
+storage
+.dotfiles/
+# wallust output
+.config/nvim/lua/wallust_palette.lua
+.config/superfile/theme/
+.config/user-dirs.locale
+.config/hypr/huyprlock.conf
+.mozilla/firefox/*.default*/
+# wallpapers: too big for git — only the seed wallpaper is tracked
+pix/wall/*

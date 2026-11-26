@@ -1,0 +1,6 @@
+[general]
+initial-tool = "rectangle"
+copy-command = "wl-copy"
+output-filename = "/home/ukant/pix/ss/satty-%Y-%m-%d_%H-%M-%S.png"
+save-after-copy = true
+actions-on-enter = ["save-to-clipboard", "exit"]
