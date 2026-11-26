@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # songdl — download every link in queue.txt as tagged MP3 into songs/.
-# Run by the systemd user timer songdl.timer (every 12 h) or by hand: songdl
+# Run by hand: songdl   (songdl.timer exists but is DISABLED — user's choice)
 # Result of each link goes to done.txt:  date  OK|SKIP|FAIL  url  file/reason
 set -u
 
@@ -42,7 +42,7 @@ for url in "${urls[@]}"; do
         --extract-audio --audio-format mp3 --audio-quality 0 \
         --embed-metadata --embed-thumbnail --embed-chapters \
         --convert-thumbnails jpg \
-        --ppa "ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg -vf crop='if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'" \
+        --ppa "ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\"" \
         --replace-in-metadata "uploader,channel,artist" " - Topic$" "" \
         --parse-metadata "%(track,title)s:%(meta_title)s" \
         --parse-metadata "%(artist,creator,uploader)s:%(meta_artist)s" \
@@ -52,7 +52,7 @@ for url in "${urls[@]}"; do
         --download-archive "$ARCHIVE" \
         --windows-filenames --trim-filenames 180 \
         --retries 5 --fragment-retries 5 \
-        -o "$SONGS/%(artist,creator,uploader)s - %(track,title)s.%(ext)s" \
+        -o "$SONGS/%(artist&{} - |)s%(track,title)s.%(ext)s" \
         --no-simulate --print after_move:filepath \
         "$url" 2>"$MUSIC/.err")
     rc=$?
