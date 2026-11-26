@@ -1,0 +1,8 @@
+[Unit]
+Description=Download queued songs (yt-dlp → /mnt/storage/music/songs)
+RequiresMountsFor=/mnt/storage
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/songdl
+Nice=10

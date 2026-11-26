@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# songq — add the YouTube link on the clipboard to the song download queue.
+# Bound to Ctrl+Shift+M in Hyprland. Usage: songq [URL]   (no arg = clipboard)
+set -u
+
+MUSIC="${MUSIC_DIR:-/mnt/storage/music}"
+QUEUE="$MUSIC/queue.txt"
+
+url="${1:-$(wl-paste --no-newline 2>/dev/null)}"
+url="$(printf '%s' "$url" | head -n1 | tr -d '[:space:]')"
+
+notify() { notify-send -a songq -t 3000 "$@" 2>/dev/null || true; }
+
+if [[ ! "$url" =~ ^https?://((www|m|music)\.)?(youtube\.com|youtu\.be)/ ]]; then
+    notify "✗ Not a YouTube link" "${url:0:80}"
+    exit 1
+fi
+
+if ! mountpoint -q /mnt/storage; then
+    notify "✗ Storage drive not mounted" "/mnt/storage"
+    exit 1
+fi
+
+(
+    flock -w 10 9 || exit 1
+    if grep -qxF "$url" "$QUEUE" 2>/dev/null; then
+        notify "Already queued" "$url"
+        exit 0
+    fi
+    printf '%s\n' "$url" >> "$QUEUE"
+    n=$(grep -c . "$QUEUE")
+    notify "♪ Queued ($n waiting)" "$url"
+) 9>"$MUSIC/.queue.lock"

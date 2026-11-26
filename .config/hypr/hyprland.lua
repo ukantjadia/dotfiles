@@ -161,3 +161,6 @@ hl.bind("SUPER + mouse_up", hl.dsp.focus({ ["workspace"] = "e-1" }))
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { ["mouse"] = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { ["mouse"] = true })
+
+-- songs: queue the copied YouTube link for download (see ~/.local/bin/songq)
+hl.bind("CTRL + SHIFT + M", hl.dsp.exec_cmd("~/.local/bin/songq"))

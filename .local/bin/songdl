@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# songdl — download every link in queue.txt as tagged MP3 into songs/.
+# Run by the systemd user timer songdl.timer (every 12 h) or by hand: songdl
+# Result of each link goes to done.txt:  date  OK|SKIP|FAIL  url  file/reason
+set -u
+
+MUSIC="${MUSIC_DIR:-/mnt/storage/music}"
+QUEUE="$MUSIC/queue.txt"
+WORK="$MUSIC/.processing.txt"
+DONE="$MUSIC/done.txt"
+SONGS="$MUSIC/songs"
+ARCHIVE="$MUSIC/.archive.txt"
+LOG="$MUSIC/logs/$(date +%F_%H%M%S).log"
+
+notify() { notify-send -a songdl "$@" 2>/dev/null || true; }
+
+mountpoint -q /mnt/storage || { echo "storage not mounted" >&2; exit 1; }
+command -v yt-dlp >/dev/null || { echo "yt-dlp not installed" >&2; exit 1; }
+mkdir -p "$SONGS" "$MUSIC/logs"
+
+# only one run at a time
+exec 8>"$MUSIC/.run.lock"
+flock -n 8 || { echo "songdl already running"; exit 0; }
+
+# take the queue (leftovers from an interrupted run are kept in WORK)
+(
+    flock -w 10 9 || exit 1
+    [ -s "$QUEUE" ] && cat "$QUEUE" >> "$WORK"
+    : > "$QUEUE"
+) 9>"$MUSIC/.queue.lock"
+
+[ -s "$WORK" ] || { echo "queue empty"; exit 0; }
+
+ok=0 fail=0 skip=0
+# de-duplicate, keep order
+mapfile -t urls < <(awk 'NF && !seen[$0]++' "$WORK")
+
+for url in "${urls[@]}"; do
+    echo "=== $(date '+%F %T') $url" >> "$LOG"
+    out=$(yt-dlp \
+        --no-playlist \
+        --extract-audio --audio-format mp3 --audio-quality 0 \
+        --embed-metadata --embed-thumbnail --embed-chapters \
+        --convert-thumbnails jpg \
+        --ppa "ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg -vf crop='if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'" \
+        --replace-in-metadata "uploader,channel,artist" " - Topic$" "" \
+        --parse-metadata "%(track,title)s:%(meta_title)s" \
+        --parse-metadata "%(artist,creator,uploader)s:%(meta_artist)s" \
+        --parse-metadata "%(album_artist,artist,creator,uploader)s:%(meta_album_artist)s" \
+        --parse-metadata "%(release_year,upload_date>%Y)s:%(meta_date)s" \
+        --parse-metadata "webpage_url:%(meta_purl)s" \
+        --download-archive "$ARCHIVE" \
+        --windows-filenames --trim-filenames 180 \
+        --retries 5 --fragment-retries 5 \
+        -o "$SONGS/%(artist,creator,uploader)s - %(track,title)s.%(ext)s" \
+        --no-simulate --print after_move:filepath \
+        "$url" 2>"$MUSIC/.err")
+    rc=$?
+    cat "$MUSIC/.err" >> "$LOG"; echo "$out" >> "$LOG"
+    now=$(date '+%F %T')
+    if [ $rc -eq 0 ] && [ -n "$out" ]; then
+        printf '%s  OK    %s  %s\n' "$now" "$url" "$(basename "$out")" >> "$DONE"; ((ok++))
+    elif [ $rc -eq 0 ]; then
+        printf '%s  SKIP  %s  already downloaded\n' "$now" "$url" >> "$DONE"; ((skip++))
+    else
+        reason=$(grep -m1 'ERROR' "$MUSIC/.err" | tail -c 150 | tr -d '\n')
+        printf '%s  FAIL  %s  %s (log: %s)\n' "$now" "$url" "${reason:-exit $rc}" "$(basename "$LOG")" >> "$DONE"; ((fail++))
+    fi
+done
+
+rm -f "$WORK" "$MUSIC/.err"
+msg="✓ $ok downloaded · $skip skipped · $fail failed"
+echo "$msg" | tee -a "$LOG"
+notify "♪ Songs" "$msg"
+# keep 60 newest logs
+ls -1t "$MUSIC"/logs/*.log 2>/dev/null | tail -n +61 | xargs -r rm -f --
