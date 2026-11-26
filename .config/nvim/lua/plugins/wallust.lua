@@ -5,7 +5,8 @@
 -- so completion menus stay readable.
 local transparent_groups = {
   "Normal", "NormalNC", "NormalFloat", "FloatBorder", "FloatTitle",
-  "SignColumn", "LineNr", "CursorLineNr", "FoldColumn", "EndOfBuffer",
+  "SignColumn", "LineNr", "LineNrAbove", "LineNrBelow", "CursorLineNr",
+  "CursorLineSign", "CursorLineFold", "FoldColumn", "EndOfBuffer",
   "StatusLine", "StatusLineNC", "TabLine", "TabLineFill", "WinSeparator",
   "WinBar", "WinBarNC", "MsgArea",
   "GitSignsAdd", "GitSignsChange", "GitSignsDelete",
@@ -24,6 +25,12 @@ local function make_transparent()
       hl.ctermbg = nil
       vim.api.nvim_set_hl(0, group, hl)
     end
+  end
+  -- current line number: bright + bold so you can find the cursor without a coloured bar
+  local ok, cur = pcall(vim.api.nvim_get_hl, 0, { name = "CursorLineNr", link = false })
+  if ok and cur then
+    cur.bold = true
+    vim.api.nvim_set_hl(0, "CursorLineNr", cur)
   end
 end
 
