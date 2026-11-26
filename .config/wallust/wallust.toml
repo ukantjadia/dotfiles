@@ -13,3 +13,5 @@ hyprland = { template = "hyprland.conf", target = "~/.config/hypr/colors-wallust
 firefox  = { template = "firefox.css",  target = "~/.mozilla/firefox/wallust/chrome/colors-wallust.css" }
 tmux     = { template = "tmux.conf",    target = "~/.config/tmux/colors-wallust.conf" }
 dunst    = { template = "dunst.conf",    target = "~/.config/dunst/dunstrc.d/wallust.conf" }
+hyprlock = { template = "hyprlock.conf",    target = "~/.config/hypr/hyprlock.conf" }
+neovim   = { template = "neovim.lua", target = "~/.config/nvim/lua/wallust_palette.lua" }

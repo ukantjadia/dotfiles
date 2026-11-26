@@ -1,1 +1,1 @@
-. "/home/bugs/.local/share/cargo/env"
+#. "/home/bugs/.local/share/cargo/env"

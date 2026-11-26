@@ -4,20 +4,19 @@
   "height": 26,
   "spacing": 0,
 
-  "modules-left": [
-    "hyprland/workspaces"
-  ],
-
+  "modules-left": ["hyprland/workspaces"],
   "modules-center": [],
-
   "modules-right": [
     "cpu",
     "memory",
+    "temperature",
     "pulseaudio",
+    "pulseaudio#mic",
     "network",
-    "battery",
+    "bluetooth",
     "clock#date",
-    "clock#time"
+    "clock#time",
+    "custom/power"
   ],
 
   "hyprland/workspaces": {
@@ -26,13 +25,22 @@
   },
 
   "cpu": {
-    "interval": 2,
+    "interval": 5,
     "format": "<span alpha='45%'>[</span> 󰻠 {usage}% <span alpha='45%'>]</span>"
   },
 
   "memory": {
-    "interval": 2,
-    "format": "<span alpha='45%'>[</span> 󰍛 {used:.1f}Gi <span alpha='45%'>]</span>"
+    "interval": 5,
+    "format": "<span alpha='45%'>[</span> 󰍛 {used:.1f} GiB · {percentage}% <span alpha='45%'>]</span>",
+    "tooltip-format": "{used:.1f} / {total:.1f} GiB used"
+  },
+
+  "temperature": {
+    "interval": 10,
+    "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+    "input-filename": "temp1_input",
+    "format": "<span alpha='45%'>[</span>  {temperatureC}°C <span alpha='45%'>]</span>",
+    "tooltip-format": "CPU package: {temperatureC}°C"
   },
 
   "pulseaudio": {
@@ -42,36 +50,61 @@
       "headphone": "󰋋",
       "default": ["󰕿", "󰖀", "󰕾"]
     },
-    "on-click": "pavucontrol"
+    "scroll-step": 5,
+    "max-volume": 100,
+    "tooltip-format": "{desc} · {volume}%\nClick: choose output · Right-click: mute",
+    "on-click": "/home/ukant/.local/bin/waybar-menu audio",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  "pulseaudio#mic": {
+    "format": "<span alpha='45%'>[</span> {format_source} <span alpha='45%'>]</span>",
+    "format-muted": "<span alpha='45%'>[</span> {format_source} <span alpha='45%'>]</span>",
+    "format-source": " {volume}%",
+    "format-source-muted": " muted",
+    "tooltip-format": "{format_source}\nClick: mute mic · Scroll: adjust gain",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
   },
 
   "network": {
     "format-wifi": "<span alpha='45%'>[</span> 󰖩 {signalStrength}% <span alpha='45%'>]</span>",
     "format-ethernet": "<span alpha='45%'>[</span> 󰈀 <span alpha='45%'>]</span>",
     "format-disconnected": "<span alpha='45%'>[</span> 󰖪 <span alpha='45%'>]</span>",
-    "tooltip-format-wifi": "{essid}  {signalStrength}%\n{ipaddr}",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
-    "tooltip-format-disconnected": "disconnected"
+    "tooltip-format-wifi": "{essid}  {signalStrength}%\n{ipaddr}\nClick: choose Wi-Fi",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}\nClick: choose Wi-Fi",
+    "tooltip-format-disconnected": "Disconnected\nClick: choose Wi-Fi",
+    "on-click": "/home/ukant/.local/bin/waybar-menu wifi"
   },
 
-  "battery": {
-    "states": {
-      "warning": 30,
-      "critical": 15
-    },
-    "format": "<span alpha='45%'>[</span> {icon} {capacity}% <span alpha='45%'>]</span>",
-    "format-charging": "<span alpha='45%'>[</span> 󰂄 {capacity}% <span alpha='45%'>]</span>",
-    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+  "bluetooth": {
+    "format": "<span alpha='45%'>[</span> 󰂯 <span alpha='45%'>]</span>",
+    "format-off": "<span alpha='45%'>[</span> 󰂲 <span alpha='45%'>]</span>",
+    "format-disabled": "<span alpha='45%'>[</span> 󰂲 <span alpha='45%'>]</span>",
+    "format-connected": "<span alpha='45%'>[</span> 󰂱 {num_connections} <span alpha='45%'>]</span>",
+    "tooltip-format": "Bluetooth: {status}\nClick: manage devices",
+    "tooltip-format-connected": "Connected: {device_alias}\nClick: manage devices",
+    "on-click": "/home/ukant/.local/bin/waybar-menu bluetooth"
   },
 
   "clock#date": {
+    "timezone": "Asia/Kolkata",
     "format": "<span alpha='45%'>[</span> 󰃭 {:%a %d %b} <span alpha='45%'>]</span>",
     "tooltip-format": "{:%A, %d %B %Y}"
   },
 
   "clock#time": {
-    "interval": 1,
-    "format": "<span alpha='45%'>[</span> 󰥔 {:%I:%M %p} <span alpha='45%'>]</span>",
-    "tooltip-format": "{:%A, %d %B %Y}"
+    "interval": 15,
+    "timezones": ["Asia/Kolkata", "America/Los_Angeles"],
+    "format": "<span alpha='45%'>[</span> 󰥔 {:%I:%M %p} IST <span alpha='45%'>]</span>",
+    "timezone-tooltip-format": "{:%I:%M %p %Z}",
+    "tooltip-format": "India: {:%I:%M %p} IST\n{tz_list}"
+  },
+
+  "custom/power": {
+    "format": "<span alpha='45%'>[</span> ⏻ <span alpha='45%'>]</span>",
+    "tooltip-format": "Lock, reboot, or shut down",
+    "on-click": "/home/ukant/.local/bin/waybar-menu power"
   }
 }

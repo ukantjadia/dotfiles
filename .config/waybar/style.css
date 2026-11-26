@@ -1,12 +1,8 @@
 @import "colors-wallust.css";
 
-/* ------------------------------------------------------------------ *
- *  Bracketed segments — wallust themed, JetBrains Mono               *
- * ------------------------------------------------------------------ */
-
 * {
     border: none;
-    border-radius: 0;                 /* everything square */
+    border-radius: 0;
     font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", "Symbols Nerd Font";
     font-size: 12px;
     min-height: 0;
@@ -17,8 +13,6 @@ window#waybar {
     color: @foreground;
     border-bottom: 1px solid alpha(@accent, 0.35);
 }
-
-/* ---- Workspaces: square tabs with an accent underline ------------- */
 
 #workspaces {
     margin: 0;
@@ -44,46 +38,36 @@ window#waybar {
     background: alpha(@foreground, 0.08);
 }
 
-/* ---- Right-side modules: bracketed segments, per-module color ----- */
-
 #cpu,
 #memory,
+#temperature,
 #pulseaudio,
 #network,
-#battery,
-#clock {
+#bluetooth,
+#clock,
+#custom-power {
     background: transparent;
     padding: 0;
-    margin: 0 5px;                    /* gap between [ ] segments */
+    margin: 0 5px;
     font-weight: 600;
 }
 
-/* leading / trailing breathing room on the row */
-#cpu       { margin-left: 8px; }
-#clock.time { margin-right: 10px; }
+#cpu             { margin-left: 8px; color: @color5; }
+#memory          { color: @color6; }
+#temperature     { color: @color5; }
+#pulseaudio      { color: @accent; }
+#pulseaudio.mic  { color: @color6; }
+#network         { color: @color3; }
+#bluetooth       { color: @color4; }
+#clock.date      { color: @color6; }
+#clock.time      { color: @accent; }
+#custom-power    { margin-right: 10px; color: @accent; }
 
-/* per-segment theme colors (icon + text + brackets share the hue) */
-#cpu        { color: @color5; }
-#memory     { color: @color6; }
-#pulseaudio { color: @accent; }
-#network    { color: @color3; }
-#battery    { color: @color5; }
-#clock.date { color: @color6; }
-#clock.time { color: @accent; }
-
-/* ---- Battery states ---------------------------------------------- */
-
-#battery.warning  { color: @color3; }
-#battery.critical { color: @color1; }
-#battery.charging { color: @accent; }
-
-/* ---- Network ----------------------------------------------------- */
-
-#network.disconnected {
+#network.disconnected,
+#bluetooth.off,
+#bluetooth.disabled {
     color: alpha(@foreground, 0.35);
 }
-
-/* ---- Tooltip ----------------------------------------------------- */
 
 tooltip {
     background: alpha(@bar, 0.97);
