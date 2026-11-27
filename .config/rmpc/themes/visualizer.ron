@@ -311,10 +311,10 @@
         bar_spacing: 1,
         orientation: Bottom,
         bar_color: Gradient({
-              0: "rgb( 80, 120, 255)",
-             35: "rgb(170,  90, 255)",
-             65: "rgb(255,  80, 170)",
-            100: "rgb(255, 200,  80)",
+              0: "#3DA5A0",
+             35: "#B35F6B",
+             65: "#8FB15F",
+            100: "#AAAF6A",
         }),
     ),
 )

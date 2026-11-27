@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# cava-float — toggle a small floating terminal with the cava visualizer.
+# Press once: window appears (bottom-right, on every workspace). Press again: it closes.
+# Bound to Super+M in Hyprland. Colours follow the wallpaper (~/.config/cava/config, wallust).
+APP=cava-float
+
+if pkill -f -- "foot --app-id=$APP"; then
+    exit 0
+fi
+exec foot --app-id="$APP" --title="visualizer" cava

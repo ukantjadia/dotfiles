@@ -17,3 +17,5 @@ dunst    = { template = "dunst.conf",    target = "~/.config/dunst/dunstrc.d/wal
 hyprlock = { template = "hyprlock.conf",    target = "~/.config/hypr/hyprlock.conf" }
 neovim   = { template = "neovim.lua", target = "~/.config/nvim/lua/wallust_palette.lua" }
 cava     = { template = "cava-colors.txt", target = "~/.config/waybar/cava-colors.txt" }
+cavaterm = { template = "cava.conf", target = "~/.config/cava/config" }
+rmpc     = { template = "rmpc-theme.ron", target = "~/.config/rmpc/themes/visualizer.ron" }

@@ -170,3 +170,16 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("rmpc togglepause"), { ["locked"] = tru
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("rmpc togglepause"), { ["locked"] = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("rmpc next"), { ["locked"] = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("rmpc prev"), { ["locked"] = true })
+
+-- floating visualizer (cava) — toggled with Super+M
+hl.window_rule({
+    name  = "cava-float",
+    match = { class = "cava-float" },
+    float = true,
+    size  = "520 220",
+    move  = "monitor_w-540 monitor_h-240",
+    pin   = true,
+})
+hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.local/bin/cava-float"))
+-- play / pause any music (mpd)
+hl.bind("SUPER + P", hl.dsp.exec_cmd("rmpc togglepause"))
