@@ -183,3 +183,5 @@ hl.window_rule({
 hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.local/bin/cava-float"))
 -- play / pause any music (mpd)
 hl.bind("SUPER + P", hl.dsp.exec_cmd("rmpc togglepause"))
+-- next visualizer pattern (cava, live)
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("~/.local/bin/cava-style"))

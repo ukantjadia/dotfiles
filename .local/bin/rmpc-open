@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# rmpc-open — open the music player only once.
+#   not open           → open it
+#   open, not focused  → jump to it
+#   open and focused   → close it (music keeps playing — mpd runs in the background)
+# Used by the waybar music icon, Super+Space launcher entry.
+APP=rmpc
+
+win=$(hyprctl clients -j | jq -r --arg c "$APP" '[.[] | select(.class==$c)][0].address // empty')
+if [ -z "$win" ]; then
+    exec foot --app-id="$APP" --title="rmpc" rmpc
+fi
+
+active=$(hyprctl activewindow -j | jq -r '.address // empty')
+if [ "$win" = "$active" ]; then
+    hyprctl dispatch "hl.dsp.window.close({ window = \"address:$win\" })" >/dev/null
+else
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$win\" })" >/dev/null
+fi

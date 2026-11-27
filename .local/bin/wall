@@ -39,6 +39,7 @@ apply_wallpaper() {
     fi
 
     wallust run "$IMG" -q
+    "$HOME/.local/bin/cava-style" apply >/dev/null 2>&1 || true   # terminal visualizer: keep pattern, new colours
 
     pkill -USR1 foot   2>/dev/null || true   # foot: reload config
     pkill -USR2 waybar 2>/dev/null || true   # waybar: reload style

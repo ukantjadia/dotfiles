@@ -61,7 +61,7 @@
     "title-len": 22,
     "tooltip-format": "{artist} — {title}\n{elapsedTime:%M:%S} / {totalTime:%M:%S} · {songPosition}/{queueLength}\nClick: open rmpc · Right-click: play/pause · Scroll: volume",
     "tooltip-format-disconnected": "mpd not running",
-    "on-click": "foot -a rmpc -e rmpc",
+    "on-click": "$HOME/.local/bin/rmpc-open",
     "on-click-right": "rmpc togglepause",
     "on-scroll-up": "rmpc volume +5",
     "on-scroll-down": "rmpc volume -5"
