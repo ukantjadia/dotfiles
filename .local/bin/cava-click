@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # cava-click — called by Hyprland on every left/right click (non-consuming bind,
 # the click still reaches the app). Only acts when the pointer is over the
-# floating visualizer window: left click = next pattern, right click = previous.
-#   cava-click next|prev
+# floating visualizer window: left click = next pattern, right click = random colours.
+#   cava-click next|color
 APP=cava-float
 
 read -r x y < <(hyprctl cursorpos -j | jq -r '"\(.x|floor) \(.y|floor)"')

@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# cava-style — change the pattern of the terminal visualizer (cava). Applies live.
+# cava-style — change the pattern and colours of the terminal visualizer (cava). Applies live.
 #
-#   cava-style            next pattern            (Super+Shift+M)
+#   cava-style            next pattern            (Super+Shift+M, left-click on the window)
 #   cava-style prev       previous pattern
-#   cava-style <name>     pick one: bars stereo mirror thin blocks smooth waves top
-#   cava-style list       show patterns (* = current)
-#   cava-style apply      rebuild with the current pattern (run after a wallpaper change)
+#   cava-style <name>     pick a pattern: bars stereo mirror thin blocks smooth waves top
+#   cava-style color      random colour scheme    (right-click on the window)
+#   cava-style color <n>  pick colours: wallpaper rainbow neon fire ocean sunset forest candy ice
+#   cava-style list       show patterns + colours (* = current)
+#   cava-style apply      rebuild with current choices (run after a wallpaper change)
 #
-# Colours come from the wallpaper: ~/.config/cava/base.conf (wallust).
-# This writes ~/.config/cava/config = base + pattern; cava reloads it by itself (live-config).
+# ~/.config/cava/base.conf (wallust, wallpaper colours) + choices → ~/.config/cava/config.
+# cava reloads it by itself (live-config). No notifications.
 set -u
 
 BASE="$HOME/.config/cava/base.conf"
 OUT="$HOME/.config/cava/config"
-STATE="$HOME/.local/state/cava-style"
+STATE="$HOME/.local/state/cava-style"          # pattern
+CSTATE="$HOME/.local/state/cava-color"         # colour scheme
 
 STYLES=(bars stereo mirror thin blocks smooth waves top)
 
@@ -29,38 +32,71 @@ declare -A SET=(
     [top]="ncurses top mono 2 1 0 0"             # hanging from the top
 )
 
-notify() { notify-send -a cava -t 1500 "$@" 2>/dev/null || true; }
+COLORS=(wallpaper rainbow neon fire ocean sunset forest candy ice)
 
-current() { local s; s=$(cat "$STATE" 2>/dev/null); [[ -n $s && -n ${SET[$s]+x} ]] && echo "$s" || echo bars; }
+# colour scheme → 6 gradient colours, bottom → top ("wallpaper" = keep base.conf colours)
+declare -A PAL=(
+    [rainbow]="#FF5F6D #FFA94D #FFE66D #6BCB77 #4D96FF #9D4EDD"
+    [neon]="#5078FF #7A64FF #AA5AFF #D655D6 #FF50AA #FFC850"
+    [fire]="#B3001B #FF2E2E #FF6A00 #FFA500 #FFD93D #FFF3B0"
+    [ocean]="#1E3A8A #2563EB #0EA5E9 #06B6D4 #67E8F9 #E0FBFF"
+    [sunset]="#3D1A78 #8E2DE2 #E94057 #F27121 #FFB347 #FFE29A"
+    [forest]="#0B3D2E #1B7F4B #3FA34D #8BC34A #CDDC39 #F0F4C3"
+    [candy]="#FF6FB5 #FF9CEE #C3A6FF #8EC5FC #7DF9FF #FFF5A5"
+    [ice]="#E0F7FF #B3E5FC #81D4FA #4FC3F7 #29B6F6 #FFFFFF"
+)
+
+valid() { local x=$1; shift; local s; for s in "$@"; do [[ $s == "$x" ]] && return 0; done; return 1; }
+current()  { local s; s=$(cat "$STATE"  2>/dev/null); valid "$s" "${STYLES[@]}" && echo "$s" || echo bars; }
+currentc() { local s; s=$(cat "$CSTATE" 2>/dev/null); valid "$s" "${COLORS[@]}" && echo "$s" || echo wallpaper; }
 
 build() {
-    local name=$1 m o c bw bs mc wv
+    local name=$1 col=$2 m o c bw bs mc wv i
     read -r m o c bw bs mc wv <<<"${SET[$name]}"
     [ -f "$BASE" ] || { echo "missing $BASE — run: wallust run \"\$(cat ~/.cache/wall/last)\"" >&2; exit 1; }
-    sed -e "s/^method = n.*curses/method = $m/" \
-        -e "s/^orientation = .*/orientation = $o/" \
-        -e "s/^channels = .*/channels = $c/" \
-        -e "s/^bar_width = .*/bar_width = $bw/" \
-        -e "s/^bar_spacing = .*/bar_spacing = $bs/" \
-        -e "s/^monstercat = .*/monstercat = $mc/" \
-        -e "s/^waves = .*/waves = $wv/" \
-        "$BASE" > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
-    mkdir -p "$(dirname "$STATE")"; echo "$name" > "$STATE"
+    local args=(
+        -e "s/^method = n.*curses/method = $m/"
+        -e "s/^orientation = .*/orientation = $o/"
+        -e "s/^channels = .*/channels = $c/"
+        -e "s/^bar_width = .*/bar_width = $bw/"
+        -e "s/^bar_spacing = .*/bar_spacing = $bs/"
+        -e "s/^monstercat = .*/monstercat = $mc/"
+        -e "s/^waves = .*/waves = $wv/"
+    )
+    if [[ $col != wallpaper ]]; then
+        local cols; read -ra cols <<<"${PAL[$col]}"
+        for i in 1 2 3 4 5 6; do
+            args+=(-e "s/^gradient_color_$i = .*/gradient_color_$i = '${cols[$((i-1))]}'/")
+        done
+    fi
+    sed "${args[@]}" "$BASE" > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+    mkdir -p "$(dirname "$STATE")"
+    echo "$name" > "$STATE"; echo "$col" > "$CSTATE"
 }
 
 idx() { local i; for i in "${!STYLES[@]}"; do [[ ${STYLES[$i]} == "$1" ]] && echo "$i"; done; }
 
-cur=$(current); n=${#STYLES[@]}
+cur=$(current); col=$(currentc); n=${#STYLES[@]}; new=$cur
 case "${1:-next}" in
     next)  new=${STYLES[$(( ($(idx "$cur") + 1) % n ))]} ;;
     prev)  new=${STYLES[$(( ($(idx "$cur") - 1 + n) % n ))]} ;;
-    apply) new=$cur ;;
-    list)  for s in "${STYLES[@]}"; do [[ $s == "$cur" ]] && echo "* $s" || echo "  $s"; done; exit 0 ;;
-    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *)     [[ -n ${SET[$1]+x} ]] || { echo "unknown pattern: $1 (try: cava-style list)" >&2; exit 1; }
-           new=$1 ;;
+    apply) ;;
+    color|colour)
+        if [[ -n ${2:-} ]]; then
+            valid "$2" "${COLORS[@]}" || { echo "unknown colours: $2 (try: cava-style list)" >&2; exit 1; }
+            col=$2
+        else                                   # random, never the same as now
+            others=(); for s in "${COLORS[@]}"; do [[ $s != "$col" ]] && others+=("$s"); done
+            col=${others[RANDOM % ${#others[@]}]}
+        fi ;;
+    list)
+        echo "patterns:"; for s in "${STYLES[@]}"; do [[ $s == "$cur" ]] && echo "  * $s" || echo "    $s"; done
+        echo "colours:";  for s in "${COLORS[@]}"; do [[ $s == "$col" ]] && echo "  * $s" || echo "    $s"; done
+        exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *)  valid "$1" "${STYLES[@]}" || { echo "unknown pattern: $1 (try: cava-style list)" >&2; exit 1; }
+        new=$1 ;;
 esac
 
-build "$new"
-[[ ${1:-next} == apply ]] || notify "Visualizer: $new"
-echo "$new"
+build "$new" "$col"
+echo "$new · $col"
