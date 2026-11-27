@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# waybar-cava-run — runs the waybar visualizer (waybar-cava) only while NO other
+# visualizer is open. Any other cava (Super+M window, `cava` in a terminal,
+# rmpc's visualizer pane) → waybar one stops and hides. Closed → it comes back.
+# Used as the "exec" of waybar's custom/cava module.
+
+other_cava() {
+    # every cava except the one waybar-cava starts (its config is /tmp/waybar-cava-*.conf)
+    pgrep -a -x cava | grep -vq 'waybar-cava-'
+}
+
+child=""
+cleanup() { [ -n "$child" ] && kill "$child" 2>/dev/null; exit 0; }
+trap cleanup TERM INT EXIT
+
+while true; do
+    if other_cava; then
+        echo ""                                 # hide the module
+        while other_cava; do sleep 0.5; done
+    fi
+    "$HOME/.local/bin/waybar-cava" &
+    child=$!
+    while kill -0 "$child" 2>/dev/null && ! other_cava; do sleep 0.5; done
+    kill "$child" 2>/dev/null; wait "$child" 2>/dev/null
+    child=""
+done

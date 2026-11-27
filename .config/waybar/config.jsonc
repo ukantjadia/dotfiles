@@ -84,7 +84,7 @@
   },
 
   "custom/cava": {
-    "exec": "$HOME/.local/bin/waybar-cava",
+    "exec": "$HOME/.local/bin/waybar-cava-run",
     "restart-interval": 3,
     "escape": false,
     "tooltip": true,
