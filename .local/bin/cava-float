@@ -7,4 +7,5 @@ APP=cava-float
 if pkill -f -- "foot --app-id=$APP"; then
     exit 0
 fi
-exec foot --app-id="$APP" --title="visualizer" cava
+# more see-through than normal terminals (0.90); bars stay solid
+exec foot --app-id="$APP" --title="visualizer" -o colors-dark.alpha=0.35 cava

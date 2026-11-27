@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# cava-click — called by Hyprland on every left/right click (non-consuming bind,
+# the click still reaches the app). Only acts when the pointer is over the
+# floating visualizer window: left click = next pattern, right click = previous.
+#   cava-click next|prev
+APP=cava-float
+
+read -r x y < <(hyprctl cursorpos -j | jq -r '"\(.x|floor) \(.y|floor)"')
+hit=$(hyprctl clients -j | jq --argjson x "$x" --argjson y "$y" --arg c "$APP" \
+    '[.[] | select(.class==$c and .mapped and
+        $x >= .at[0] and $x < .at[0]+.size[0] and
+        $y >= .at[1] and $y < .at[1]+.size[1])] | length')
+[ "${hit:-0}" -gt 0 ] && exec "$HOME/.local/bin/cava-style" "${1:-next}" >/dev/null
+exit 0

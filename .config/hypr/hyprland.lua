@@ -179,9 +179,13 @@ hl.window_rule({
     size  = "520 220",
     move  = "monitor_w-540 monitor_h-240",
     pin   = true,
+    no_blur = true,    -- see-through, not frosted
 })
 hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.local/bin/cava-float"))
 -- play / pause any music (mpd)
 hl.bind("SUPER + P", hl.dsp.exec_cmd("rmpc togglepause"))
 -- next visualizer pattern (cava, live)
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("~/.local/bin/cava-style"))
+-- click on the floating visualizer: left = next pattern, right = previous (clicks still pass through)
+hl.bind("mouse:272", hl.dsp.exec_cmd("~/.local/bin/cava-click next"), { ["non_consuming"] = true, ["click"] = true })
+hl.bind("mouse:273", hl.dsp.exec_cmd("~/.local/bin/cava-click prev"), { ["non_consuming"] = true, ["click"] = true })
