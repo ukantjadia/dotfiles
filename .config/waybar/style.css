@@ -32,7 +32,7 @@ window#waybar {
 #workspaces button:hover { color: @text; background: alpha(@text, 0.08); }
 
 /* ── every module: one colour, tight spacing ── */
-#mpd, #cpu, #memory, #temperature, #network, #bluetooth,
+#mpd, #cpu, #memory, #temperature, #network, #bluetooth, #custom-fav, #custom-del,
 #pulseaudio, #clock, #custom-power, #custom-cava {
     background: transparent;
     color: @text;
@@ -60,8 +60,11 @@ window#waybar {
 #mpd.prev:hover, #mpd.toggle:hover, #mpd.next:hover { color: @accent; }
 #custom-cava    { margin: 0 6px 0 2px; letter-spacing: 1px; }
 
-/* drawer children (hidden until hover) */
-.music-child, .system-child, .net-child { margin-left: 0; }
+/* favourite / delete buttons */
+#custom-fav, #custom-del { color: @text; font-size: 14px; margin: 0 3px; }
+#custom-fav.on { color: #FF5F87; }
+#custom-fav:hover { color: #FF5F87; }
+#custom-del:hover { color: #FF6B6B; }
 
 #network.disconnected,
 #bluetooth.off,

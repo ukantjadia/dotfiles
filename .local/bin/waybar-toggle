@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# waybar-toggle — show/hide the extra items of a waybar group (click the group's first item).
+#
+#   waybar-toggle system   cpu  ↔  cpu + memory + temperature
+#   waybar-toggle net      speed ↔ speed + wifi + bluetooth
+#   waybar-toggle write    (re)write the groups file only — run before waybar starts
+#
+# Everything is visible by default. Hidden groups are remembered in $STATE.
+# The group definitions live in $OUT, which config.jsonc pulls in with "include".
+set -u
+
+STATE_DIR="$HOME/.local/state/waybar"
+STATE="$STATE_DIR/hidden"
+OUT="$STATE_DIR/groups.json"
+
+# group name → its modules (first one is always shown and toggles the rest)
+declare -A GRP=(
+    [system]='"cpu", "memory", "temperature"'
+    [net]='"network#speed", "network", "bluetooth"'
+)
+
+mkdir -p "$STATE_DIR"; touch "$STATE"
+
+hidden() { grep -qxF "$1" "$STATE"; }
+
+write_groups() {
+    local g mods first sep="" body=""
+    for g in "${!GRP[@]}"; do
+        mods=${GRP[$g]}
+        if hidden "$g"; then first=${mods%%,*}; mods=$first; fi
+        body+="$sep  \"group/$g\": { \"orientation\": \"horizontal\", \"modules\": [ $mods ] }"
+        sep=$',\n'
+    done
+    printf '{\n%s\n}\n' "$body" > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+}
+
+case "${1:-}" in
+    write) write_groups ;;
+    system|net)
+        if hidden "$1"; then grep -vxF "$1" "$STATE" > "$STATE.tmp"; mv "$STATE.tmp" "$STATE"
+        else echo "$1" >> "$STATE"; fi
+        write_groups
+        pkill -USR2 -x waybar          # reload waybar config
+        ;;
+    *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

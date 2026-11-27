@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# music-action — waybar buttons for the current mpd song.
+#
+#   music-action fav        copy current song to favourites/ + add to mpd playlist "Favourites"
+#                           (press again on a favourite = remove it from favourites)
+#   music-action del        skip it, remove from queue, MOVE file to deleted/ (never plays again)
+#   music-action fav-icon   print the heart for waybar (filled if current song is a favourite)
+#   music-action del-icon   print the bin icon for waybar (empty when nothing is loaded)
+#
+# Folders: /mnt/storage/music/{songs,favourites,deleted}. mpd's library = songs/ only.
+set -u
+
+MUSIC="/mnt/storage/music"
+SONGS="$MUSIC/songs"
+FAV="$MUSIC/favourites"
+DEL="$MUSIC/deleted"
+PL="Favourites"
+SIG=9            # waybar signal for custom/fav (RTMIN+9)
+
+notify() { notify-send -a music -t 2500 "$@" 2>/dev/null || true; }
+
+# send one command to mpd over TCP, print the reply (until OK / ACK)
+mpd() {
+    local line
+    exec 3<>/dev/tcp/127.0.0.1/6600 || return 1
+    read -r line <&3                        # greeting "OK MPD x.y"
+    printf '%s\nclose\n' "$1" >&3
+    while IFS= read -r line <&3; do
+        [[ $line == OK ]] && break
+        [[ $line == ACK* ]] && { echo "$line" >&2; exec 3>&-; return 1; }
+        printf '%s\n' "$line"
+    done
+    exec 3>&-
+}
+q() { local s=${1//\\/\\\\}; printf '"%s"' "${s//\"/\\\"}"; }   # quote an argument
+
+field() { sed -n "s/^$1: //p" | head -n1; }
+
+current() {
+    local cs; cs=$(mpd currentsong) || return 1
+    file=$(field file <<<"$cs"); id=$(field Id <<<"$cs")
+    title=$(field Title <<<"$cs"); title=${title:-$file}
+    [ -n "$file" ]
+}
+
+is_fav() { mpd "listplaylist $(q "$PL")" 2>/dev/null | grep -qxF "file: $file"; }
+
+case "${1:-}" in
+fav)
+    current || { notify "Nothing playing"; exit 1; }
+    if is_fav; then
+        pos=$(mpd "listplaylist $(q "$PL")" | grep -nxF "file: $file" | head -n1 | cut -d: -f1)
+        mpd "playlistdelete $(q "$PL") $((pos - 1))" >/dev/null
+        rm -f -- "$FAV/$(basename "$file")"
+        notify "♡ Removed from favourites" "$title"
+    else
+        mkdir -p "$FAV"
+        cp -n -- "$SONGS/$file" "$FAV/" \
+            && mpd "playlistadd $(q "$PL") $(q "$file")" >/dev/null \
+            && notify "♥ Added to favourites" "$title" \
+            || notify "✗ Could not add to favourites" "$title"
+    fi
+    pkill -RTMIN+$SIG waybar
+    ;;
+del)
+    current || { notify "Nothing playing"; exit 1; }
+    mkdir -p "$DEL"
+    mpd next >/dev/null 2>&1
+    mpd "deleteid $id" >/dev/null
+    if mv -n -- "$SONGS/$file" "$DEL/"; then
+        mpd "update" >/dev/null
+        notify "🗑 Moved to deleted/ — won't play again" "$title"
+    else
+        notify "✗ Could not move file" "$title"
+    fi
+    pkill -RTMIN+$SIG waybar
+    ;;
+fav-icon)
+    if current 2>/dev/null; then
+        if is_fav; then echo '{"text":"󰋑","class":"on","tooltip":"Favourite ♥ — click to remove"}'
+        else            echo '{"text":"󰋕","class":"off","tooltip":"Click: add to favourites"}'; fi
+    else
+        echo '{"text":""}'
+    fi
+    ;;
+del-icon)
+    if current 2>/dev/null; then echo '{"text":"󰆴","tooltip":"Delete: skip + move to deleted/ (never plays again)"}'
+    else echo '{"text":""}'; fi
+    ;;
+*)
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

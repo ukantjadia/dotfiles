@@ -3,8 +3,10 @@
   "position": "top",
   "height": 26,
   "spacing": 0,
+  // group/system + group/net come from here (written by ~/.local/bin/waybar-toggle)
+  "include": ["/home/ukant/.local/state/waybar/groups.json"],
 
-  // Groups are drawers: the first item is always shown, the rest slide out on hover.
+  // Everything visible. Click the first item of system/net to hide/show the rest.
   // Groups are separated by a dim "│" (custom/sep).
   "modules-left": ["hyprland/workspaces"],
   "modules-center": [],
@@ -31,8 +33,21 @@
   // ───────────── music (mpd) ─────────────
   "group/music": {
     "orientation": "horizontal",
-    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "children-class": "music-child" },
-    "modules": ["mpd", "mpd#prev", "mpd#toggle", "mpd#next"]
+    "modules": ["mpd", "mpd#prev", "mpd#toggle", "mpd#next", "custom/fav", "custom/del"]
+  },
+  "custom/fav": {
+    "exec": "$HOME/.local/bin/music-action fav-icon",
+    "return-type": "json",
+    "interval": 3,
+    "signal": 9,
+    "on-click": "$HOME/.local/bin/music-action fav"
+  },
+  "custom/del": {
+    "exec": "$HOME/.local/bin/music-action del-icon",
+    "return-type": "json",
+    "interval": 3,
+    "signal": 9,
+    "on-click": "$HOME/.local/bin/music-action del"
   },
 
   "mpd": {
@@ -81,15 +96,11 @@
   },
 
   // ───────────── system ─────────────
-  "group/system": {
-    "orientation": "horizontal",
-    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "children-class": "system-child" },
-    "modules": ["cpu", "memory", "temperature"]
-  },
   "cpu": {
     "interval": 5,
     "format": "󰻠 {usage}%",
-    "tooltip-format": "CPU {usage}% · load {load}"
+    "tooltip-format": "CPU {usage}% · load {load}\nClick: show/hide memory + temperature",
+    "on-click": "$HOME/.local/bin/waybar-toggle system"
   },
   "memory": {
     "interval": 5,
@@ -105,17 +116,12 @@
   },
 
   // ───────────── network ─────────────
-  "group/net": {
-    "orientation": "horizontal",
-    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "children-class": "net-child" },
-    "modules": ["network#speed", "network", "bluetooth"]
-  },
   "network#speed": {
     "interval": 2,
     "format": "↓{bandwidthDownBytes} ↑{bandwidthUpBytes}",
     "format-disconnected": "↓– ↑–",
-    "tooltip-format": "{ifname} · {ipaddr}\nDown {bandwidthDownBytes} · Up {bandwidthUpBytes}",
-    "on-click": "/home/ukant/.local/bin/waybar-menu wifi"
+    "tooltip-format": "{ifname} · {ipaddr}\nDown {bandwidthDownBytes} · Up {bandwidthUpBytes}\nClick: show/hide Wi-Fi + Bluetooth",
+    "on-click": "$HOME/.local/bin/waybar-toggle net"
   },
   "network": {
     "format-wifi": "󰖩",
