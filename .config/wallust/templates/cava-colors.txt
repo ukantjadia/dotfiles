@@ -1,0 +1,6 @@
+{{ color1 | saturate(0.4) | lighten(0.25) | strip }}
+{{ color2 | saturate(0.4) | lighten(0.25) | strip }}
+{{ color3 | saturate(0.4) | lighten(0.25) | strip }}
+{{ color4 | saturate(0.4) | lighten(0.25) | strip }}
+{{ color5 | saturate(0.4) | lighten(0.25) | strip }}
+{{ color6 | saturate(0.4) | lighten(0.25) | strip }}

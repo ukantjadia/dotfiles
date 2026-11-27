@@ -14,10 +14,8 @@ window#waybar {
     border-bottom: 1px solid alpha(@text, 0.25);
 }
 
-#workspaces {
-    margin: 0;
-    padding: 0;
-}
+/* ── workspaces ── */
+#workspaces { margin: 0; padding: 0; }
 
 #workspaces button {
     color: alpha(@text, 0.40);
@@ -26,58 +24,54 @@ window#waybar {
     margin: 0;
     border-bottom: 2px solid transparent;
 }
-
 #workspaces button.active {
     color: @text;
     background: alpha(@text, 0.12);
     border-bottom: 2px solid @text;
 }
+#workspaces button:hover { color: @text; background: alpha(@text, 0.08); }
 
-#workspaces button:hover {
-    color: @text;
-    background: alpha(@text, 0.08);
-}
-
-#cpu,
-#memory,
-#temperature,
-#pulseaudio,
-#network,
-#bluetooth,
-#clock,
-#custom-power {
+/* ── every module: one colour, tight spacing ── */
+#mpd, #cpu, #memory, #temperature, #network, #bluetooth,
+#pulseaudio, #clock, #custom-power, #custom-cava {
     background: transparent;
+    color: @text;
     padding: 0;
-    margin: 0 5px;
+    margin: 0 4px;
     font-weight: 600;
 }
 
-/* one colour: everything uses @text; active workspace = underline + tint */
-#cpu,
-#memory,
-#temperature,
-#pulseaudio,
-#pulseaudio.mic,
-#network,
-#bluetooth,
-#clock.date      { color: @text; }
+/* group separators */
+#custom-sep {
+    color: alpha(@text, 0.25);
+    margin: 0 4px;
+    font-weight: 400;
+}
 
-#cpu             { margin-left: 8px; }
-#clock.time      { color: @text; }
-#custom-power    { margin-right: 10px; color: @accent; }
+/* ── music: icon in accent; buttons slightly bigger, highlight on hover ── */
+#mpd            { color: @accent; }
+#mpd.paused     { color: alpha(@accent, 0.6); }
+#mpd.stopped    { color: alpha(@text, 0.5); }
+#mpd.prev, #mpd.toggle, #mpd.next {
+    color: @text;
+    font-size: 14px;
+    margin: 0 3px;
+}
+#mpd.prev:hover, #mpd.toggle:hover, #mpd.next:hover { color: @accent; }
+#custom-cava    { margin: 0 6px 0 2px; letter-spacing: 1px; }
+
+/* drawer children (hidden until hover) */
+.music-child, .system-child, .net-child { margin-left: 0; }
 
 #network.disconnected,
 #bluetooth.off,
-#bluetooth.disabled {
-    color: alpha(@text, 0.35);
-}
+#bluetooth.disabled,
+#pulseaudio.muted { color: alpha(@text, 0.35); }
+
+#custom-power { margin-right: 10px; color: @accent; }
 
 tooltip {
     background: alpha(@bar, 0.97);
     border: 1px solid alpha(@text, 0.25);
 }
-
-tooltip label {
-    color: @text;
-    padding: 2px;
-}
+tooltip label { color: @text; padding: 2px; }

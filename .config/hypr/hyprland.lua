@@ -164,3 +164,9 @@ hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { ["mouse"] = true })
 
 -- songs: queue the copied YouTube link for download (see ~/.local/bin/songq)
 hl.bind("CTRL + SHIFT + M", hl.dsp.exec_cmd("~/.local/bin/songq"))
+
+-- music: keyboard media keys control mpd (via rmpc)
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("rmpc togglepause"), { ["locked"] = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("rmpc togglepause"), { ["locked"] = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("rmpc next"), { ["locked"] = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("rmpc prev"), { ["locked"] = true })

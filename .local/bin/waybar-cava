@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""waybar-cava — colourful audio visualizer for waybar (custom module, continuous).
+
+Listens to whatever is playing (PipeWire), prints one line of Pango markup per frame.
+Hidden (empty line) after ~2 s of silence.
+
+Control (used by the waybar module's click/scroll actions):
+  waybar-cava color     next colour scheme   (left click)
+  waybar-cava pattern   next pattern         (right click)
+  waybar-cava wider     more bars            (scroll up)
+  waybar-cava narrower  fewer bars           (scroll down)
+State: ~/.cache/waybar-cava/state.json  ·  wallpaper colours: ~/.config/waybar/cava-colors.txt (wallust)
+"""
+import json, os, signal, subprocess, sys, tempfile, time
+
+STATE_DIR = os.path.expanduser("~/.cache/waybar-cava")
+STATE = os.path.join(STATE_DIR, "state.json")
+PIDFILE = os.path.join(STATE_DIR, "pid")
+WALLUST = os.path.expanduser("~/.config/waybar/cava-colors.txt")
+
+SCHEMES = {
+    "wallpaper": None,  # read from wallust
+    "rainbow": ["FF5F6D", "FFA94D", "FFE66D", "6BCB77", "4D96FF", "9D4EDD"],
+    "neon":    ["5078FF", "AA5AFF", "FF50AA", "FFC850"],
+    "fire":    ["FF2E2E", "FF6A00", "FFA500", "FFD93D"],
+    "ocean":   ["1E3A8A", "2563EB", "06B6D4", "67E8F9"],
+    "mono":    ["ECD9CD"],
+}
+PATTERNS = ["bars", "mirror", "dots", "wave"]
+BARS = "▁▂▃▄▅▆▇█"
+DOTS = "⠀⣀⣀⣤⣤⣶⣶⣿"
+WAVE = "⣀⣀⠤⠤⠒⠒⠉⠉"
+LEVELS = 7  # cava ascii_max_range → values 0..7
+DEFAULT = {"scheme": "neon", "pattern": "bars", "bars": 12}
+
+
+def load_state():
+    try:
+        with open(STATE) as f:
+            s = {**DEFAULT, **json.load(f)}
+    except Exception:
+        s = dict(DEFAULT)
+    if s["scheme"] not in SCHEMES: s["scheme"] = DEFAULT["scheme"]
+    if s["pattern"] not in PATTERNS: s["pattern"] = DEFAULT["pattern"]
+    s["bars"] = max(6, min(20, int(s["bars"])))
+    return s
+
+
+def save_state(s):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(s, f)
+    os.replace(tmp, STATE)
+
+
+def control(cmd):
+    s = load_state()
+    if cmd == "color":
+        keys = list(SCHEMES); s["scheme"] = keys[(keys.index(s["scheme"]) + 1) % len(keys)]
+    elif cmd == "pattern":
+        s["pattern"] = PATTERNS[(PATTERNS.index(s["pattern"]) + 1) % len(PATTERNS)]
+    elif cmd == "wider":
+        s["bars"] = min(20, s["bars"] + 2)
+    elif cmd == "narrower":
+        s["bars"] = max(6, s["bars"] - 2)
+    else:
+        print(__doc__); return 1
+    save_state(s)
+    try:
+        os.kill(int(open(PIDFILE).read()), signal.SIGUSR1)
+    except Exception:
+        pass
+    return 0
+
+
+def palette(scheme):
+    if scheme == "wallpaper":
+        try:
+            cols = [l.strip().lstrip("#") for l in open(WALLUST) if l.strip()]
+            if cols: return cols
+        except Exception:
+            pass
+        return SCHEMES["rainbow"]
+    return SCHEMES[scheme]
+
+
+def lerp(cols, t):
+    if len(cols) == 1: return cols[0]
+    t = max(0.0, min(1.0, t)) * (len(cols) - 1)
+    i = min(int(t), len(cols) - 2); f = t - i
+    a = [int(cols[i][k:k + 2], 16) for k in (0, 2, 4)]
+    b = [int(cols[i + 1][k:k + 2], 16) for k in (0, 2, 4)]
+    return "".join(f"{round(x + (y - x) * f):02X}" for x, y in zip(a, b))
+
+
+def start_cava(n):
+    cfg = tempfile.NamedTemporaryFile("w", prefix="waybar-cava-", suffix=".conf", delete=False)
+    cfg.write(f"""[general]
+bars = {n}
+framerate = 30
+autosens = 1
+[input]
+method = pipewire
+source = auto
+[output]
+method = raw
+raw_target = /dev/stdout
+data_format = ascii
+ascii_max_range = {LEVELS}
+bar_delimiter = 59
+frame_delimiter = 10
+[smoothing]
+noise_reduction = 70
+""")
+    cfg.close()
+    p = subprocess.Popen(["cava", "-p", cfg.name], stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL, text=True, bufsize=1)
+    return p, cfg.name
+
+
+def render(vals, s, cols):
+    pat = s["pattern"]
+    if pat == "mirror":
+        half = vals[: (len(vals) + 1) // 2]
+        vals = list(reversed(half)) + half[: len(vals) - len(half)]
+    chars = {"bars": BARS, "mirror": BARS, "dots": DOTS, "wave": WAVE}[pat]
+    out, n = [], len(vals)
+    for i, v in enumerate(vals):
+        v = max(0, min(LEVELS, v))
+        if s["scheme"] == "fire":
+            c = lerp(cols, v / LEVELS)          # colour by loudness
+        else:
+            c = lerp(cols, i / max(1, n - 1))   # colour across the bar
+        out.append(f"<span color='#{c}'>{chars[v]}</span>")
+    return "".join(out)
+
+
+def run():
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(PIDFILE, "w") as f:
+        f.write(str(os.getpid()))
+    reload = {"flag": False}
+    signal.signal(signal.SIGUSR1, lambda *_: reload.__setitem__("flag", True))
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+
+    while True:
+        s = load_state(); cols = palette(s["scheme"])
+        proc, cfgpath = start_cava(s["bars"])
+        reload["flag"] = False
+        silent_since = time.time(); shown = None
+        try:
+            for line in proc.stdout:
+                if reload["flag"]:
+                    break
+                try:
+                    vals = [int(x) for x in line.strip().rstrip(";").split(";") if x != ""]
+                except ValueError:
+                    continue
+                now = time.time()
+                if any(vals):
+                    silent_since = now
+                text = render(vals, s, cols) if now - silent_since < 2 else ""
+                if text != shown:
+                    print(text, flush=True); shown = text
+        finally:
+            proc.terminate()
+            try: proc.wait(2)
+            except Exception: proc.kill()
+            try: os.unlink(cfgpath)
+            except Exception: pass
+        if not reload["flag"]:
+            time.sleep(2)  # cava exited unexpectedly → restart after a pause
+
+
+if __name__ == "__main__":
+    sys.exit(control(sys.argv[1]) if len(sys.argv) > 1 else run())

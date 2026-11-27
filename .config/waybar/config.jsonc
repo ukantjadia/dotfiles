@@ -4,18 +4,22 @@
   "height": 26,
   "spacing": 0,
 
+  // Groups are drawers: the first item is always shown, the rest slide out on hover.
+  // Groups are separated by a dim "│" (custom/sep).
   "modules-left": ["hyprland/workspaces"],
   "modules-center": [],
   "modules-right": [
-    "cpu",
-    "memory",
-    "temperature",
+    "group/music",
+    "custom/cava",
+    "custom/sep",
+    "group/system",
+    "custom/sep",
+    "group/net",
+    "custom/sep",
     "pulseaudio",
-    "pulseaudio#mic",
-    "network",
-    "bluetooth",
-    "clock#date",
-    "clock#time",
+    "custom/sep",
+    "clock",
+    "custom/sep",
     "custom/power"
   ],
 
@@ -24,32 +28,119 @@
     "sort-by-number": true
   },
 
+  // ───────────── music (mpd) ─────────────
+  "group/music": {
+    "orientation": "horizontal",
+    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "children-class": "music-child" },
+    "modules": ["mpd", "mpd#prev", "mpd#toggle", "mpd#next"]
+  },
+
+  "mpd": {
+    "server": "127.0.0.1",
+    "port": 6600,
+    "interval": 2,
+    "format": "󰎈 {title}",
+    "format-paused": "󰎈 {title}",
+    "format-stopped": "󰎈",
+    "format-disconnected": "",
+    "title-len": 22,
+    "tooltip-format": "{artist} — {title}\n{elapsedTime:%M:%S} / {totalTime:%M:%S} · {songPosition}/{queueLength}\nClick: open rmpc · Right-click: play/pause · Scroll: volume",
+    "tooltip-format-disconnected": "mpd not running",
+    "on-click": "foot -a rmpc -e rmpc",
+    "on-click-right": "rmpc togglepause",
+    "on-scroll-up": "rmpc volume +5",
+    "on-scroll-down": "rmpc volume -5"
+  },
+  "mpd#prev": {
+    "format": "󰒮", "format-stopped": "󰒮", "format-disconnected": "",
+    "interval": 5, "tooltip": false,
+    "on-click": "rmpc prev"
+  },
+  "mpd#toggle": {
+    "format": "{stateIcon}", "format-stopped": "󰐊", "format-disconnected": "",
+    "state-icons": { "playing": "󰏤", "paused": "󰐊" },
+    "interval": 2, "tooltip": false,
+    "on-click": "rmpc togglepause"
+  },
+  "mpd#next": {
+    "format": "󰒭", "format-stopped": "󰒭", "format-disconnected": "",
+    "interval": 5, "tooltip": false,
+    "on-click": "rmpc next"
+  },
+
+  "custom/cava": {
+    "exec": "$HOME/.local/bin/waybar-cava",
+    "restart-interval": 3,
+    "escape": false,
+    "tooltip": true,
+    "tooltip-format": "Visualizer\nClick: colour · Right-click: pattern · Scroll: width",
+    "on-click": "$HOME/.local/bin/waybar-cava color",
+    "on-click-right": "$HOME/.local/bin/waybar-cava pattern",
+    "on-scroll-up": "$HOME/.local/bin/waybar-cava wider",
+    "on-scroll-down": "$HOME/.local/bin/waybar-cava narrower"
+  },
+
+  // ───────────── system ─────────────
+  "group/system": {
+    "orientation": "horizontal",
+    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "children-class": "system-child" },
+    "modules": ["cpu", "memory", "temperature"]
+  },
   "cpu": {
     "interval": 5,
-    "format": "<span alpha='45%'>[</span> 󰻠 {usage}% <span alpha='45%'>]</span>"
+    "format": "󰻠 {usage}%",
+    "tooltip-format": "CPU {usage}% · load {load}"
   },
-
   "memory": {
     "interval": 5,
-    "format": "<span alpha='45%'>[</span> 󰍛 {used:.1f} GiB · {percentage}% <span alpha='45%'>]</span>",
-    "tooltip-format": "{used:.1f} / {total:.1f} GiB used"
+    "format": "󰍛 {used:.1f}G",
+    "tooltip-format": "RAM {used:.1f} / {total:.1f} GiB ({percentage}%)\nSwap {swapUsed:.1f} / {swapTotal:.1f} GiB"
   },
-
   "temperature": {
     "interval": 10,
     "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
     "input-filename": "temp1_input",
-    "format": "<span alpha='45%'>[</span>  {temperatureC}°C <span alpha='45%'>]</span>",
+    "format": " {temperatureC}°",
     "tooltip-format": "CPU package: {temperatureC}°C"
   },
 
+  // ───────────── network ─────────────
+  "group/net": {
+    "orientation": "horizontal",
+    "drawer": { "transition-duration": 300, "transition-left-to-right": false, "children-class": "net-child" },
+    "modules": ["network#speed", "network", "bluetooth"]
+  },
+  "network#speed": {
+    "interval": 2,
+    "format": "↓{bandwidthDownBytes} ↑{bandwidthUpBytes}",
+    "format-disconnected": "↓– ↑–",
+    "tooltip-format": "{ifname} · {ipaddr}\nDown {bandwidthDownBytes} · Up {bandwidthUpBytes}",
+    "on-click": "/home/ukant/.local/bin/waybar-menu wifi"
+  },
+  "network": {
+    "format-wifi": "󰖩",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format-wifi": "{essid}  {signalStrength}%\n{ipaddr}\nClick: choose Wi-Fi",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+    "tooltip-format-disconnected": "Disconnected\nClick: choose Wi-Fi",
+    "on-click": "/home/ukant/.local/bin/waybar-menu wifi"
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱 {num_connections}",
+    "tooltip-format": "Bluetooth: {status}\nClick: manage devices",
+    "tooltip-format-connected": "Connected: {device_alias}\nClick: manage devices",
+    "on-click": "/home/ukant/.local/bin/waybar-menu bluetooth"
+  },
+
+  // ───────────── sound / time / power ─────────────
   "pulseaudio": {
-    "format": "<span alpha='45%'>[</span> {icon} {volume}% <span alpha='45%'>]</span>",
-    "format-muted": "<span alpha='45%'>[</span> 󰝟 muted <span alpha='45%'>]</span>",
-    "format-icons": {
-      "headphone": "󰋋",
-      "default": ["󰕿", "󰖀", "󰕾"]
-    },
+    "format": "{icon} {volume}",
+    "format-muted": "󰝟",
+    "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 5,
     "max-volume": 100,
     "tooltip-format": "{desc} · {volume}%\nClick: choose output · Right-click: mute",
@@ -57,54 +148,23 @@
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
 
-  "pulseaudio#mic": {
-    "format": "<span alpha='45%'>[</span> {format_source} <span alpha='45%'>]</span>",
-    "format-muted": "<span alpha='45%'>[</span> {format_source} <span alpha='45%'>]</span>",
-    "format-source": " {volume}%",
-    "format-source-muted": " muted",
-    "tooltip-format": "{format_source}\nClick: mute mic · Scroll: adjust gain",
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
-    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
-  },
-
-  "network": {
-    "format-wifi": "<span alpha='45%'>[</span> 󰖩 {signalStrength}% <span alpha='45%'>]</span>",
-    "format-ethernet": "<span alpha='45%'>[</span> 󰈀 <span alpha='45%'>]</span>",
-    "format-disconnected": "<span alpha='45%'>[</span> 󰖪 <span alpha='45%'>]</span>",
-    "tooltip-format-wifi": "{essid}  {signalStrength}%\n{ipaddr}\nClick: choose Wi-Fi",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}\nClick: choose Wi-Fi",
-    "tooltip-format-disconnected": "Disconnected\nClick: choose Wi-Fi",
-    "on-click": "/home/ukant/.local/bin/waybar-menu wifi"
-  },
-
-  "bluetooth": {
-    "format": "<span alpha='45%'>[</span> 󰂯 <span alpha='45%'>]</span>",
-    "format-off": "<span alpha='45%'>[</span> 󰂲 <span alpha='45%'>]</span>",
-    "format-disabled": "<span alpha='45%'>[</span> 󰂲 <span alpha='45%'>]</span>",
-    "format-connected": "<span alpha='45%'>[</span> 󰂱 {num_connections} <span alpha='45%'>]</span>",
-    "tooltip-format": "Bluetooth: {status}\nClick: manage devices",
-    "tooltip-format-connected": "Connected: {device_alias}\nClick: manage devices",
-    "on-click": "/home/ukant/.local/bin/waybar-menu bluetooth"
-  },
-
-  "clock#date": {
-    "timezone": "Asia/Kolkata",
-    "format": "<span alpha='45%'>[</span> 󰃭 {:%a %d %b} <span alpha='45%'>]</span>",
-    "tooltip-format": "{:%A, %d %B %Y}"
-  },
-
-  "clock#time": {
+  "clock": {
     "interval": 15,
+    "timezone": "Asia/Kolkata",
     "timezones": ["Asia/Kolkata", "America/Los_Angeles"],
-    "format": "<span alpha='45%'>[</span> 󰥔 {:%I:%M %p} IST <span alpha='45%'>]</span>",
-    "timezone-tooltip-format": "{:%I:%M %p %Z}",
-    "tooltip-format": "India: {:%I:%M %p} IST\n{tz_list}"
+    "format": "{:%a %d · %I:%M %p}",
+    "tooltip-format": "{tz_list}",
+    "timezone-tooltip-format": "{:%A %d %B · %I:%M %p %Z}"
   },
 
   "custom/power": {
-    "format": "<span alpha='45%'>[</span> ⏻ <span alpha='45%'>]</span>",
+    "format": "⏻",
     "tooltip-format": "Lock, reboot, or shut down",
     "on-click": "/home/ukant/.local/bin/waybar-menu power"
+  },
+
+  "custom/sep": {
+    "format": "│",
+    "tooltip": false
   }
 }
