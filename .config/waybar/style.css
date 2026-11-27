@@ -55,13 +55,13 @@ window#waybar {
 #mpd.prev, #mpd.toggle, #mpd.next {
     color: @text;
     font-size: 14px;
-    margin: 0 3px;
+    margin: 0 7px;
 }
 #mpd.prev:hover, #mpd.toggle:hover, #mpd.next:hover { color: @accent; }
 #custom-cava    { margin: 0 6px 0 2px; letter-spacing: 1px; }
 
 /* favourite / delete buttons */
-#custom-fav, #custom-del { color: @text; font-size: 14px; margin: 0 3px; }
+#custom-fav, #custom-del { color: @text; font-size: 14px; margin: 0 7px; }
 #custom-fav.on { color: #FF5F87; }
 #custom-fav:hover { color: #FF5F87; }
 #custom-del:hover { color: #FF6B6B; }
@@ -78,3 +78,7 @@ tooltip {
     border: 1px solid alpha(@text, 0.25);
 }
 tooltip label { color: @text; padding: 2px; }
+
+/* more breathing room: music title ↔ buttons, wifi ↔ bluetooth */
+#mpd            { margin-right: 10px; }
+#network, #bluetooth { margin: 0 7px; }
