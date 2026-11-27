@@ -11,6 +11,7 @@ DONE="$MUSIC/done.txt"
 SONGS="$MUSIC/songs"
 ARCHIVE="$MUSIC/.archive.txt"
 LOG="$MUSIC/logs/$(date +%F_%H%M%S).log"
+MAX_ITEMS="${MAX_ITEMS:-50}"   # max songs taken from one mix/playlist
 
 notify() { notify-send -a songdl "$@" 2>/dev/null || true; }
 
@@ -37,8 +38,16 @@ mapfile -t urls < <(awk 'NF && !seen[$0]++' "$WORK")
 
 for url in "${urls[@]}"; do
     echo "=== $(date '+%F %T') $url" >> "$LOG"
+    # Mixes / playlists: a link opened as a radio (start_radio=1) or a
+    # playlist page downloads the whole list (max $MAX_ITEMS songs).
+    # A song merely *playing inside* a mix (list=… without start_radio) = that song only.
+    if [[ "$url" == *start_radio=1* || "$url" == */playlist\?list=* ]]; then
+        mode=(--yes-playlist --playlist-end "$MAX_ITEMS" --ignore-errors); kind=MIX
+    else
+        mode=(--no-playlist); kind=SONG
+    fi
     out=$(yt-dlp \
-        --no-playlist \
+        "${mode[@]}" \
         --extract-audio --audio-format mp3 --audio-quality 0 \
         --embed-metadata --embed-thumbnail --embed-chapters \
         --convert-thumbnails jpg \
@@ -58,7 +67,11 @@ for url in "${urls[@]}"; do
     rc=$?
     cat "$MUSIC/.err" >> "$LOG"; echo "$out" >> "$LOG"
     now=$(date '+%F %T')
-    if [ $rc -eq 0 ] && [ -n "$out" ]; then
+    n=$(printf '%s\n' "$out" | grep -c .)
+    if [ "$kind" = MIX ] && [ "$n" -gt 0 ]; then
+        printf '%s  OK    %s  mix: %s new songs%s\n' "$now" "$url" "$n" "$([ $rc -ne 0 ] && echo ', some failed (see log)')" >> "$DONE"; ((ok+=n))
+        printf '%s\n' "$out" | sed 's#.*/#      + #' >> "$DONE"
+    elif [ $rc -eq 0 ] && [ -n "$out" ]; then
         printf '%s  OK    %s  %s\n' "$now" "$url" "$(basename "$out")" >> "$DONE"; ((ok++))
     elif [ $rc -eq 0 ]; then
         printf '%s  SKIP  %s  already downloaded\n' "$now" "$url" >> "$DONE"; ((skip++))
